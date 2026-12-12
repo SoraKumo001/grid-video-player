@@ -1,32 +1,52 @@
-﻿<UserControl xmlns:GridPlayer="clr-namespace:GridPlayer"  x:Name="appController" x:Class="GridPlayer.AppController"
+﻿<UserControl xmlns:GridPlayer="clr-namespace:GridPlayer"
+             x:Name="appController"
+             x:Class="GridPlayer.AppController"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
-             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
-             mc:Ignorable="d" 
-              d:DesignHeight="24" Background="#CC141414" MouseMove="appController_MouseMove" MouseLeave="appController_MouseLeave"
-             >
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             mc:Ignorable="d"
+             d:DesignHeight="42"
+             MouseMove="appController_MouseMove"
+             MouseLeave="appController_MouseLeave">
     <UserControl.Resources>
         <Storyboard x:Key="fadeStoryboard">
             <DoubleAnimationUsingKeyFrames Storyboard.TargetName="appController" Storyboard.TargetProperty="Opacity">
                 <SplineDoubleKeyFrame KeyTime="00:00:00" Value="1"/>
-                <SplineDoubleKeyFrame KeyTime="00:00:00.5" Value="1"/>
-                <SplineDoubleKeyFrame KeyTime="00:00:01" Value="0"/>
+                <SplineDoubleKeyFrame KeyTime="00:00:01.8" Value="1"/>
+                <SplineDoubleKeyFrame KeyTime="00:00:02.3" Value="0"/>
             </DoubleAnimationUsingKeyFrames>
         </Storyboard>
     </UserControl.Resources>
-    <Grid Opacity="0.8">
-        <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="24"/>
-            <ColumnDefinition Width="24"/>
-            <ColumnDefinition Width="*"/>
-        </Grid.ColumnDefinitions>
-        <Button x:Name="clearMedia" Grid.Column="0" Click="clearMedia_Click" >
-            <Image Source="/Images/delete-outline.png"  />
-        </Button>
-        <Button x:Name="listMedia" Grid.Column="1" Click="listMedia_Click" >
-            <Image Source="/Images/outline_list_alt_white_48dp.png"  />
-        </Button>
-        <GridPlayer:VolumeController x:Name="volumeController" Grid.Column="2"/>
-    </Grid>
+    <Border Background="#E618181B"
+            BorderBrush="#28FFFFFF"
+            BorderThickness="1"
+            CornerRadius="10"
+            Padding="6,4">
+        <Border.Effect>
+            <DropShadowEffect Color="Black" BlurRadius="16" ShadowDepth="4" Opacity="0.5"/>
+        </Border.Effect>
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <Button x:Name="clearMedia" Grid.Column="0" Width="32" Height="32" Padding="7" Click="clearMedia_Click" ToolTip="Clear All Media">
+                <Path Data="M 3,6 H 17 M 8,6 V 4 C 8,3.4 8.4,3 9,3 H 11 C 11.6,3 12,3.4 12,4 V 6 M 5,6 L 6,16 C 6,16.6 6.4,17 7,17 H 13 C 13.6,17 14,16.6 14,16 L 15,6"
+                      Stroke="#E4E4E7" StrokeThickness="1.5" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Stretch="Uniform"/>
+            </Button>
+
+            <Button x:Name="listMedia" Grid.Column="1" Width="32" Height="32" Padding="7" Margin="2,0,0,0" Click="listMedia_Click" ToolTip="Media Library / Playlists">
+                <Path Data="M 3,5 H 17 M 3,10 H 17 M 3,15 H 12"
+                      Stroke="#E4E4E7" StrokeThickness="1.7" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Stretch="Uniform"/>
+            </Button>
+
+            <Border Grid.Column="2" Width="1" Height="18" Background="#26FFFFFF" Margin="6,0"/>
+
+            <GridPlayer:VolumeController x:Name="volumeController" Grid.Column="3"/>
+        </Grid>
+    </Border>
 </UserControl>

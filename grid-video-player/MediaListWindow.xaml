@@ -6,44 +6,99 @@
         xmlns:local="clr-namespace:GridPlayer"
         mc:Ignorable="d"
         WindowStartupLocation="CenterOwner"
-        Title="Media Library" Height="500" Width="900" Loaded="Window_Loaded" MouseDown="Window_MouseDown" 
-        Background="#1A1A1A" Foreground="#E0E0E0">
+        Title="Media Library" Height="520" Width="920" Loaded="Window_Loaded" MouseDown="Window_MouseDown"
+        Background="#111114" Foreground="#F4F4F5">
     <Window.Resources>
         <local:FixWidth x:Key="fixWidth"/>
-        
+
         <Style x:Key="ToolbarButton" TargetType="Button">
             <Setter Property="Background" Value="Transparent"/>
             <Setter Property="BorderThickness" Value="0"/>
-            <Setter Property="Width" Value="32"/>
-            <Setter Property="Height" Value="32"/>
-            <Setter Property="Margin" Value="2"/>
+            <Setter Property="Width" Value="30"/>
+            <Setter Property="Height" Value="30"/>
+            <Setter Property="Padding" Value="7"/>
+            <Setter Property="Margin" Value="2,0"/>
             <Setter Property="Cursor" Value="Hand"/>
-            <Style.Triggers>
-                <Trigger Property="IsMouseOver" Value="True">
-                    <Setter Property="Background" Value="#33FFFFFF"/>
-                </Trigger>
-            </Style.Triggers>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="BtnBorder" Background="{TemplateBinding Background}" CornerRadius="6" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="BtnBorder" Property="Background" Value="#26FFFFFF"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="BtnBorder" Property="Background" Value="#3DFFFFFF"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="SearchBoxStyle" TargetType="TextBox">
+            <Setter Property="Background" Value="#222228"/>
+            <Setter Property="Foreground" Value="#F4F4F5"/>
+            <Setter Property="CaretBrush" Value="#F4F4F5"/>
+            <Setter Property="BorderBrush" Value="#32323A"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="10,5"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TextBox">
+                        <Border x:Name="BoxBorder"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="6">
+                            <Grid>
+                                <ScrollViewer x:Name="PART_ContentHost" Margin="{TemplateBinding Padding}" VerticalAlignment="Center"/>
+                                <TextBlock x:Name="Placeholder"
+                                           Text="{TemplateBinding Tag}"
+                                           Foreground="#71717A"
+                                           Margin="12,0,10,0"
+                                           VerticalAlignment="Center"
+                                           IsHitTestVisible="False"
+                                           Visibility="Collapsed"/>
+                            </Grid>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="Text" Value="">
+                                <Setter TargetName="Placeholder" Property="Visibility" Value="Visible"/>
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="BoxBorder" Property="BorderBrush" Value="#4C6EF5"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
         </Style>
 
         <Style TargetType="ListView">
-            <Setter Property="Background" Value="#252525"/>
+            <Setter Property="Background" Value="Transparent"/>
             <Setter Property="BorderThickness" Value="0"/>
-            <Setter Property="Foreground" Value="#E0E0E0"/>
-            <Setter Property="Padding" Value="5"/>
+            <Setter Property="Foreground" Value="#F4F4F5"/>
+            <Setter Property="Padding" Value="0"/>
         </Style>
 
         <Style TargetType="ListViewItem">
             <Setter Property="Margin" Value="0,1"/>
-            <Setter Property="Padding" Value="8,4"/>
+            <Setter Property="Padding" Value="8,6"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="ListViewItem">
-                        <Border x:Name="border" Background="Transparent" CornerRadius="4">
+                        <Border x:Name="border" Background="Transparent" CornerRadius="5" Padding="{TemplateBinding Padding}">
                             <GridViewRowPresenter VerticalAlignment="{TemplateBinding VerticalContentAlignment}" />
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="border" Property="Background" Value="#3D3D3D"/>
+                                <Setter TargetName="border" Property="Background" Value="#2C2C34"/>
                             </Trigger>
                             <Trigger Property="IsSelected" Value="True">
                                 <Setter TargetName="border" Property="Background" Value="#3D5AFE"/>
@@ -57,101 +112,116 @@
         </Style>
 
         <Style TargetType="GridViewColumnHeader">
-            <Setter Property="Background" Value="#1A1A1A"/>
-            <Setter Property="Foreground" Value="#AAAAAA"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Foreground" Value="#A1A1AA"/>
+            <Setter Property="FontSize" Value="11"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
             <Setter Property="BorderThickness" Value="0,0,0,1"/>
-            <Setter Property="BorderBrush" Value="#333333"/>
-            <Setter Property="Padding" Value="8,4"/>
+            <Setter Property="BorderBrush" Value="#2A2A32"/>
+            <Setter Property="Padding" Value="8,6"/>
             <Setter Property="HorizontalContentAlignment" Value="Left"/>
         </Style>
     </Window.Resources>
-    
-    <Grid Margin="10">
+
+    <Grid Margin="14">
         <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="250" MinWidth="150" />
+            <ColumnDefinition Width="260" MinWidth="160" />
             <ColumnDefinition Width="Auto" />
             <ColumnDefinition Width="*" />
         </Grid.ColumnDefinitions>
 
         <!-- Left Panel: Playlists -->
-        <Grid>
-            <Grid.RowDefinitions>
-                <RowDefinition Height="Auto"/>
-                <RowDefinition Height="*"/>
-            </Grid.RowDefinitions>
-            
-            <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
-                <TextBlock Text="PLAYLISTS" VerticalAlignment="Center" FontWeight="Bold" FontSize="12" Foreground="#888888" Margin="5,0,10,0"/>
-                <Button Style="{StaticResource ToolbarButton}" x:Name="pathCopy" Command="{Binding CopyPlaylistCommand}" ToolTip="New Playlist from Current">
-                    <Image Source="/Images/outline_file_copy_white_48dp.png" Opacity="0.8"/>
-                </Button>
-                <Button Style="{StaticResource ToolbarButton}" x:Name="nameDelete" Command="{Binding DeletePlaylistCommand}" CommandParameter="{Binding SelectedItem, ElementName=mediaNameList}" ToolTip="Delete Selected Playlist">
-                    <Image Source="/Images/delete-outline.png" Opacity="0.8"/>
-                </Button>
-            </StackPanel>
+        <Border Grid.Column="0" Background="#18181C" BorderBrush="#27272A" BorderThickness="1" CornerRadius="8" Padding="10">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
 
-            <ListView x:Name="mediaNameList" Grid.Row="1" ItemsSource="{Binding Playlists}" SelectedItem="{Binding SelectedPlaylist, Mode=TwoWay}" SizeChanged="ListView_SizeChanged" AllowDrop="True" Drop="mediaNameList_Drop" DragOver="ListView_DragOver">
-                <ListView.ItemContainerStyle>
-                    <Style TargetType="ListViewItem" BasedOn="{StaticResource {x:Type ListViewItem}}">
-                        <EventSetter Event="PreviewMouseLeftButtonDown" Handler="ListViewItem_PreviewMouseLeftButtonDown"/>
-                        <EventSetter Event="MouseMove" Handler="ListViewItem_MouseMove"/>
-                    </Style>
-                </ListView.ItemContainerStyle>
-                <ListView.View>
-                    <GridView>
-                        <GridViewColumn Header="Name" Width="{Binding ActualWidth, ElementName=mediaNameList, Converter={StaticResource fixWidth}}">
-                            <GridViewColumn.CellTemplate>
-                                <DataTemplate>
-                                    <Grid>
-                                        <TextBlock Text="{Binding name}" MouseDown="TextBlock_MouseDown" VerticalAlignment="Center"/>
-                                        <TextBox Text="{Binding name}" Visibility="Collapsed" LostFocus="txtbox_LostFocus" KeyDown="TextBox_KeyDown" Background="#333333" Foreground="White" BorderThickness="1" BorderBrush="#3D5AFE"/>
-                                    </Grid>
-                                </DataTemplate>
-                            </GridViewColumn.CellTemplate>
-                        </GridViewColumn>
-                    </GridView>
-                </ListView.View>
-            </ListView>
-        </Grid>
+                <Grid Margin="2,0,2,10">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="PLAYLISTS" VerticalAlignment="Center" FontWeight="SemiBold" FontSize="11" Foreground="#A1A1AA" Margin="4,0,0,0"/>
+                    <StackPanel Grid.Column="1" Orientation="Horizontal">
+                        <Button Style="{StaticResource ToolbarButton}" x:Name="pathCopy" Command="{Binding CopyPlaylistCommand}" ToolTip="New Playlist from Current">
+                            <Path Data="M 8,4 H 16 C 16.6,4 17,4.4 17,5 V 15 C 17,15.6 16.6,16 16,16 H 8 C 7.4,16 7,15.6 7,15 V 5 C 7,4.4 7.4,4 8,4 Z M 4,8 H 5 V 18 H 13 V 19 C 13,19.6 12.6,20 12,20 H 4 C 3.4,20 3,19.6 3,19 V 9 C 3,8.4 3.4,8 4,8 Z"
+                                  Stroke="#E4E4E7" StrokeThickness="1.4" StrokeLineJoin="Round" Stretch="Uniform"/>
+                        </Button>
+                        <Button Style="{StaticResource ToolbarButton}" x:Name="nameDelete" Command="{Binding DeletePlaylistCommand}" CommandParameter="{Binding SelectedItem, ElementName=mediaNameList}" ToolTip="Delete Selected Playlist">
+                            <Path Data="M 3,6 H 17 M 8,6 V 4 C 8,3.4 8.4,3 9,3 H 11 C 11.6,3 12,3.4 12,4 V 6 M 5,6 L 6,16 C 6,16.6 6.4,17 7,17 H 13 C 13.6,17 14,16.6 14,16 L 15,6"
+                                  Stroke="#E4E4E7" StrokeThickness="1.4" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Stretch="Uniform"/>
+                        </Button>
+                    </StackPanel>
+                </Grid>
 
-        <GridSplitter Grid.Column="1" HorizontalAlignment="Center" VerticalAlignment="Stretch" Width="4" Background="Transparent" Margin="4,0"/>
+                <ListView x:Name="mediaNameList" Grid.Row="1" ItemsSource="{Binding Playlists}" SelectedItem="{Binding SelectedPlaylist, Mode=TwoWay}" SizeChanged="ListView_SizeChanged" AllowDrop="True" Drop="mediaNameList_Drop" DragOver="ListView_DragOver">
+                    <ListView.ItemContainerStyle>
+                        <Style TargetType="ListViewItem" BasedOn="{StaticResource {x:Type ListViewItem}}">
+                            <EventSetter Event="PreviewMouseLeftButtonDown" Handler="ListViewItem_PreviewMouseLeftButtonDown"/>
+                            <EventSetter Event="MouseMove" Handler="ListViewItem_MouseMove"/>
+                        </Style>
+                    </ListView.ItemContainerStyle>
+                    <ListView.View>
+                        <GridView>
+                            <GridViewColumn Header="Name" Width="{Binding ActualWidth, ElementName=mediaNameList, Converter={StaticResource fixWidth}}">
+                                <GridViewColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <Grid>
+                                            <TextBlock Text="{Binding name}" MouseDown="TextBlock_MouseDown" VerticalAlignment="Center"/>
+                                            <TextBox Text="{Binding name}" Visibility="Collapsed" LostFocus="txtbox_LostFocus" KeyDown="TextBox_KeyDown" Background="#2A2A32" Foreground="White" BorderThickness="1" BorderBrush="#4C6EF5" Padding="4,2"/>
+                                        </Grid>
+                                    </DataTemplate>
+                                </GridViewColumn.CellTemplate>
+                            </GridViewColumn>
+                        </GridView>
+                    </ListView.View>
+                </ListView>
+            </Grid>
+        </Border>
+
+        <GridSplitter Grid.Column="1" HorizontalAlignment="Center" VerticalAlignment="Stretch" Width="6" Background="Transparent" Margin="3,0"/>
 
         <!-- Right Panel: Files -->
-        <Grid Grid.Column="2">
-            <Grid.RowDefinitions>
-                <RowDefinition Height="Auto"/>
-                <RowDefinition Height="*"/>
-            </Grid.RowDefinitions>
+        <Border Grid.Column="2" Background="#18181C" BorderBrush="#27272A" BorderThickness="1" CornerRadius="8" Padding="10">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
 
-            <Grid Margin="0,0,0,10">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="Auto"/>
-                </Grid.ColumnDefinitions>
-                
-                <StackPanel Orientation="Horizontal">
-                    <TextBlock Text="MEDIA FILES" VerticalAlignment="Center" FontWeight="Bold" FontSize="12" Foreground="#888888" Margin="5,0,10,0"/>
-                    <Button Style="{StaticResource ToolbarButton}" x:Name="pathDelete" Command="{Binding DeleteMediaDataCommand}" CommandParameter="{Binding SelectedItems, ElementName=mediaPathList}" ToolTip="Remove Selected Files">
-                        <Image Source="/Images/delete-outline.png" Opacity="0.8"/>
-                    </Button>
-                </StackPanel>
+                <Grid Margin="2,0,2,10">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
 
-                <TextBox x:Name="searchBox" Grid.Column="1" Width="200" Padding="8,4" Background="#252525" Foreground="White" BorderThickness="1" BorderBrush="#333333" Text="{Binding SearchQuery, UpdateSourceTrigger=PropertyChanged}" Tag="Search files..."/>
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="MEDIA FILES" VerticalAlignment="Center" FontWeight="SemiBold" FontSize="11" Foreground="#A1A1AA" Margin="4,0,8,0"/>
+                        <Button Style="{StaticResource ToolbarButton}" x:Name="pathDelete" Command="{Binding DeleteMediaDataCommand}" CommandParameter="{Binding SelectedItems, ElementName=mediaPathList}" ToolTip="Remove Selected Files">
+                            <Path Data="M 3,6 H 17 M 8,6 V 4 C 8,3.4 8.4,3 9,3 H 11 C 11.6,3 12,3.4 12,4 V 6 M 5,6 L 6,16 C 6,16.6 6.4,17 7,17 H 13 C 13.6,17 14,16.6 14,16 L 15,6"
+                                  Stroke="#E4E4E7" StrokeThickness="1.4" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Stretch="Uniform"/>
+                        </Button>
+                    </StackPanel>
+
+                    <TextBox x:Name="searchBox" Grid.Column="1" Width="220" Style="{StaticResource SearchBoxStyle}" Text="{Binding SearchQuery, UpdateSourceTrigger=PropertyChanged}" Tag="Search files..."/>
+                </Grid>
+
+                <ListView x:Name="mediaPathList" Grid.Row="1" ItemsSource="{Binding FilteredMediaData}" AlternationCount="2" SizeChanged="ListView_SizeChanged" SelectionMode="Extended" AllowDrop="True" Drop="mediaPathList_Drop" DragOver="ListView_DragOver">
+                    <ListView.ItemContainerStyle>
+                        <Style TargetType="ListViewItem" BasedOn="{StaticResource {x:Type ListViewItem}}">
+                            <EventSetter Event="PreviewMouseLeftButtonDown" Handler="ListViewItem_PreviewMouseLeftButtonDown"/>
+                            <EventSetter Event="MouseMove" Handler="ListViewItem_MouseMove"/>
+                        </Style>
+                    </ListView.ItemContainerStyle>
+                    <ListView.View>
+                        <GridView>
+                            <GridViewColumn Header="Path" DisplayMemberBinding="{Binding path}" Width="{Binding ActualWidth, ElementName=mediaPathList, Converter={StaticResource fixWidth}}"/>
+                        </GridView>
+                    </ListView.View>
+                </ListView>
             </Grid>
-
-            <ListView x:Name="mediaPathList" Grid.Row="1" ItemsSource="{Binding FilteredMediaData}" AlternationCount="2" SizeChanged="ListView_SizeChanged" SelectionMode="Extended" AllowDrop="True" Drop="mediaPathList_Drop" DragOver="ListView_DragOver">
-                <ListView.ItemContainerStyle>
-                    <Style TargetType="ListViewItem" BasedOn="{StaticResource {x:Type ListViewItem}}">
-                        <EventSetter Event="PreviewMouseLeftButtonDown" Handler="ListViewItem_PreviewMouseLeftButtonDown"/>
-                        <EventSetter Event="MouseMove" Handler="ListViewItem_MouseMove"/>
-                    </Style>
-                </ListView.ItemContainerStyle>
-                <ListView.View>
-                    <GridView>
-                        <GridViewColumn Header="Path" DisplayMemberBinding="{Binding path}" Width="{Binding ActualWidth, ElementName=mediaPathList, Converter={StaticResource fixWidth}}"/>
-                    </GridView>
-                </ListView.View>
-            </ListView>
-        </Grid>
+        </Border>
     </Grid>
 </Window>

@@ -84,6 +84,7 @@ namespace GridPlayer
             {
                 grid.Children.RemoveRange(newList.Count, grid.Children.Count - newList.Count);
             }
+            emptyState.Visibility = grid.Children.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
             layout();
         }
         private MediaPlayer createMedia(string path, double position)
@@ -152,6 +153,7 @@ namespace GridPlayer
                 for (i = 0; i < grid.Children.Count && grid.Children[i] != sender; i++) ;
                 mediaDatas.RemoveAt(i);
                 grid.Children.Remove((UIElement)sender);
+                emptyState.Visibility = grid.Children.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
                 layout();
             }
         }

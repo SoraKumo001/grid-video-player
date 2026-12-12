@@ -1,18 +1,43 @@
 <Application x:Class="GridPlayer.App"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:local="clr-namespace:GridPlayer"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="clr-namespace:GridPlayer"
              StartupUri="MainWindow.xaml">
     <Application.Resources>
-        <SolidColorBrush x:Key="NormalForegroundBrush" Color="#FFFFFF"/>
-        <SolidColorBrush x:Key="NormalBackgroundBrush" Color="#CC141414"/>
-        <SolidColorBrush x:Key="HoverBackgroundBrush" Color="#CC323232"/>
-        <SolidColorBrush x:Key="ActiveBackgroundBrush" Color="#FFA6A6D2"/>
+        <SolidColorBrush x:Key="NormalForegroundBrush" Color="#F4F4F5"/>
+        <SolidColorBrush x:Key="MutedForegroundBrush" Color="#A1A1AA"/>
+        <SolidColorBrush x:Key="NormalBackgroundBrush" Color="#D918181B"/>
+        <SolidColorBrush x:Key="HoverBackgroundBrush" Color="#28FFFFFF"/>
+        <SolidColorBrush x:Key="ActiveBackgroundBrush" Color="#40FFFFFF"/>
+        <SolidColorBrush x:Key="AccentBrush" Color="#4C6EF5"/>
+        <SolidColorBrush x:Key="AccentHoverBrush" Color="#5C7CFA"/>
+        <SolidColorBrush x:Key="PanelBorderBrush" Color="#26FFFFFF"/>
+
+        <Style TargetType="ToolTip">
+            <Setter Property="Background" Value="#E61E1E24"/>
+            <Setter Property="Foreground" Value="#F4F4F5"/>
+            <Setter Property="BorderBrush" Value="#33FFFFFF"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="8,4"/>
+            <Setter Property="FontSize" Value="12"/>
+        </Style>
+
         <Style TargetType="Button">
-            <Setter Property="Foreground" Value="#FFFFFF"/>
+            <Setter Property="Foreground" Value="{StaticResource NormalForegroundBrush}"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="6"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
-                        <Border Name="HoverButtonBorder" BorderThickness="2" Background="{StaticResource NormalBackgroundBrush}" Padding="4" CornerRadius="4">
+                        <Border x:Name="HoverButtonBorder"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                Padding="{TemplateBinding Padding}"
+                                CornerRadius="6">
                             <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Border>
                         <ControlTemplate.Triggers>
@@ -20,28 +45,32 @@
                                 <Setter TargetName="HoverButtonBorder" Property="Background" Value="{StaticResource HoverBackgroundBrush}"/>
                             </Trigger>
                             <Trigger Property="IsPressed" Value="True">
-                                <Setter TargetName="HoverButtonBorder" Property="Background" Value="{StaticResource ActiveBackgroundBrush}" />
+                                <Setter TargetName="HoverButtonBorder" Property="Background" Value="{StaticResource ActiveBackgroundBrush}"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Opacity" Value="0.4"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
-
                 </Setter.Value>
             </Setter>
         </Style>
 
         <Style TargetType="ListView">
-            <Setter Property="Background" Value="Black" />
-            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="Background" Value="#1E1E22"/>
+            <Setter Property="Foreground" Value="#F4F4F5"/>
+            <Setter Property="BorderThickness" Value="0"/>
         </Style>
+
         <Style TargetType="ListViewItem" x:Key="ListViewItem">
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="ListViewItem">
-                        <Border BorderBrush="{TemplateBinding BorderBrush}" 
-                            BorderThickness="{TemplateBinding BorderThickness}" 
-                            Background="{TemplateBinding Background}" 
-                            Padding="0"
-                            SnapsToDevicePixels="true">
+                        <Border BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                Background="{TemplateBinding Background}"
+                                Padding="0"
+                                SnapsToDevicePixels="true">
                             <GridViewRowPresenter />
                         </Border>
                     </ControlTemplate>
@@ -49,39 +78,53 @@
             </Setter>
             <Style.Triggers>
                 <Trigger Property="ItemsControl.AlternationIndex" Value="0">
-                    <Setter Property="Background" Value="#333333"/>
+                    <Setter Property="Background" Value="#25252A"/>
                 </Trigger>
                 <Trigger Property="ItemsControl.AlternationIndex" Value="1">
-                    <Setter Property="Background" Value="#111111" />
+                    <Setter Property="Background" Value="#1E1E22"/>
                 </Trigger>
-                <Trigger Property="IsSelected" Value="True" >
-                    <Setter Property="Background" 
-                        Value="#222266" />
+                <Trigger Property="IsSelected" Value="True">
+                    <Setter Property="Background" Value="#3D5AFE"/>
                 </Trigger>
-                <Trigger Property="IsMouseOver" Value="True" >
-                    <Setter Property="Background" 
-                        Value="Gray" />
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="#33333A"/>
                 </Trigger>
             </Style.Triggers>
         </Style>
+
+        <!-- Accessible Slider with full-height hit target (24px+) and hover feedback -->
         <Style TargetType="Slider">
             <Setter Property="Background" Value="Transparent"/>
             <Setter Property="BorderBrush" Value="Transparent"/>
             <Setter Property="IsMoveToPointEnabled" Value="True"/>
+            <Setter Property="MinHeight" Value="24"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Slider">
-                        <Grid x:Name="GridRoot">
-                            <Border x:Name="TrackBackground" Background="#444444" Height="4" VerticalAlignment="Center" CornerRadius="2"/>
+                        <Grid x:Name="GridRoot" Background="Transparent" MinHeight="24">
+                            <Border x:Name="TrackBackground"
+                                    Background="#4DFFFFFF"
+                                    Height="4"
+                                    VerticalAlignment="Center"
+                                    CornerRadius="2"/>
                             <Track x:Name="PART_Track">
                                 <Track.DecreaseRepeatButton>
-                                    <RepeatButton Command="Slider.DecreaseLarge">
+                                    <RepeatButton Command="Slider.DecreaseLarge" Focusable="False">
                                         <RepeatButton.Style>
                                             <Style TargetType="RepeatButton">
+                                                <Setter Property="OverridesDefaultStyle" Value="True"/>
                                                 <Setter Property="Template">
                                                     <Setter.Value>
                                                         <ControlTemplate TargetType="RepeatButton">
-                                                            <Border Background="#3D5AFE" Height="4" VerticalAlignment="Center" CornerRadius="2"/>
+                                                            <Grid Background="Transparent" VerticalAlignment="Stretch">
+                                                                <Border x:Name="DecreaseBar"
+                                                                        Background="{StaticResource AccentBrush}"
+                                                                        Height="4"
+                                                                        VerticalAlignment="Center"
+                                                                        CornerRadius="2"/>
+                                                            </Grid>
                                                         </ControlTemplate>
                                                     </Setter.Value>
                                                 </Setter>
@@ -90,13 +133,14 @@
                                     </RepeatButton>
                                 </Track.DecreaseRepeatButton>
                                 <Track.IncreaseRepeatButton>
-                                    <RepeatButton Command="Slider.IncreaseLarge">
+                                    <RepeatButton Command="Slider.IncreaseLarge" Focusable="False">
                                         <RepeatButton.Style>
                                             <Style TargetType="RepeatButton">
+                                                <Setter Property="OverridesDefaultStyle" Value="True"/>
                                                 <Setter Property="Template">
                                                     <Setter.Value>
                                                         <ControlTemplate TargetType="RepeatButton">
-                                                            <Border Background="Transparent" Height="4" VerticalAlignment="Center"/>
+                                                            <Grid Background="Transparent" VerticalAlignment="Stretch"/>
                                                         </ControlTemplate>
                                                     </Setter.Value>
                                                 </Setter>
@@ -108,13 +152,85 @@
                                     <Thumb x:Name="Thumb">
                                         <Thumb.Template>
                                             <ControlTemplate TargetType="Thumb">
-                                                <Ellipse Fill="White" Width="12" Height="12" Stroke="#3D5AFE" StrokeThickness="1"/>
+                                                <Grid Width="20" Height="20" Background="Transparent">
+                                                    <Ellipse x:Name="ThumbCircle"
+                                                             Fill="#FFFFFF"
+                                                             Width="12"
+                                                             Height="12"
+                                                             Stroke="{StaticResource AccentBrush}"
+                                                             StrokeThickness="2"
+                                                             HorizontalAlignment="Center"
+                                                             VerticalAlignment="Center"/>
+                                                </Grid>
+                                                <ControlTemplate.Triggers>
+                                                    <Trigger Property="IsMouseOver" Value="True">
+                                                        <Setter TargetName="ThumbCircle" Property="Width" Value="15"/>
+                                                        <Setter TargetName="ThumbCircle" Property="Height" Value="15"/>
+                                                        <Setter TargetName="ThumbCircle" Property="Stroke" Value="{StaticResource AccentHoverBrush}"/>
+                                                    </Trigger>
+                                                    <Trigger Property="IsDragging" Value="True">
+                                                        <Setter TargetName="ThumbCircle" Property="Width" Value="16"/>
+                                                        <Setter TargetName="ThumbCircle" Property="Height" Value="16"/>
+                                                        <Setter TargetName="ThumbCircle" Property="Fill" Value="{StaticResource AccentHoverBrush}"/>
+                                                        <Setter TargetName="ThumbCircle" Property="Stroke" Value="#FFFFFF"/>
+                                                    </Trigger>
+                                                </ControlTemplate.Triggers>
                                             </ControlTemplate>
                                         </Thumb.Template>
                                     </Thumb>
                                 </Track.Thumb>
                             </Track>
                         </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="TrackBackground" Property="Height" Value="6"/>
+                                <Setter TargetName="TrackBackground" Property="CornerRadius" Value="3"/>
+                                <Setter TargetName="TrackBackground" Property="Background" Value="#66FFFFFF"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Slim Dark ScrollBar -->
+        <Style TargetType="ScrollBar">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Width" Value="8"/>
+            <Setter Property="MinWidth" Value="8"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ScrollBar">
+                        <Grid x:Name="Bg" Background="Transparent">
+                            <Track x:Name="PART_Track" IsDirectionReversed="True">
+                                <Track.Thumb>
+                                    <Thumb>
+                                        <Thumb.Template>
+                                            <ControlTemplate TargetType="Thumb">
+                                                <Border x:Name="ThumbBorder" Background="#40FFFFFF" CornerRadius="4" Margin="1"/>
+                                                <ControlTemplate.Triggers>
+                                                    <Trigger Property="IsMouseOver" Value="True">
+                                                        <Setter TargetName="ThumbBorder" Property="Background" Value="#70FFFFFF"/>
+                                                    </Trigger>
+                                                    <Trigger Property="IsDragging" Value="True">
+                                                        <Setter TargetName="ThumbBorder" Property="Background" Value="#99FFFFFF"/>
+                                                    </Trigger>
+                                                </ControlTemplate.Triggers>
+                                            </ControlTemplate>
+                                        </Thumb.Template>
+                                    </Thumb>
+                                </Track.Thumb>
+                            </Track>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="Orientation" Value="Horizontal">
+                                <Setter Property="Width" Value="Auto"/>
+                                <Setter Property="MinWidth" Value="0"/>
+                                <Setter Property="Height" Value="8"/>
+                                <Setter Property="MinHeight" Value="8"/>
+                                <Setter TargetName="PART_Track" Property="IsDirectionReversed" Value="False"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
                     </ControlTemplate>
                 </Setter.Value>
             </Setter>
@@ -122,6 +238,5 @@
 
         <local:BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter" True="Collapsed" False="Visible" />
         <local:BooleanToVisibilityConverter x:Key="ReverseBooleanToVisibilityConverter" True="Visible" False="Collapsed" />
-
     </Application.Resources>
 </Application>

@@ -2,6 +2,7 @@ using System;
 using System.Diagnostics;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Threading;
 
@@ -14,10 +15,25 @@ namespace GridPlayer
     {
         public event EventHandler mediaStop = (sender, e) => { };
         private MediaPlayer? player;
+        private readonly DispatcherTimer _timer;
+        private bool _isDragging;
+        private bool _isPointerSeeking;
+
+        public bool IsSeeking => _isDragging || _isPointerSeeking;
+
         public MediaController()
         {
             InitializeComponent();
+            _timer = new DispatcherTimer
+            {
+                Interval = TimeSpan.FromSeconds(0.1)
+            };
+            _timer.Tick += timer_Tick;
+
+            seekSlider.AddHandler(Thumb.DragStartedEvent, new DragStartedEventHandler(SeekSlider_DragStarted));
+            seekSlider.AddHandler(Thumb.DragCompletedEvent, new DragCompletedEventHandler(SeekSlider_DragCompleted));
         }
+
         public void setMedia(MediaPlayer player)
         {
             if (this.player != null)
@@ -30,26 +46,28 @@ namespace GridPlayer
             this.player.MediaEnded += mediaEnded;
             this.player.MediaFailed += mediaFailed;
 
-            DispatcherTimer timer = new();
-            timer.Interval = TimeSpan.FromSeconds(0.1);
-            timer.Tick += timer_Tick;
-            timer.Start();
-
+            _timer.Start();
             play();
         }
+
         private void timer_Tick(object? sender, EventArgs e)
         {
             if (player == null) return;
 
             if (player.HasDuration && player.Duration > 0)
             {
-                var nowSec = player.Position;
+                var nowSec = IsSeeking ? seekSlider.Value * player.Duration : player.Position;
                 var totalSec = player.Duration;
-                var progress = nowSec / totalSec;
-                if (!double.IsNaN(progress) && !double.IsInfinity(progress))
+
+                if (!IsSeeking)
                 {
-                    seekSlider.Value = progress;
+                    var progress = nowSec / totalSec;
+                    if (!double.IsNaN(progress) && !double.IsInfinity(progress))
+                    {
+                        seekSlider.Value = Math.Clamp(progress, 0, 1);
+                    }
                 }
+
                 timeText.Text = string.Format("{0:mm\\:ss} / {1:mm\\:ss}", TimeSpan.FromSeconds(nowSec), TimeSpan.FromSeconds(totalSec));
             }
 
@@ -59,23 +77,23 @@ namespace GridPlayer
             }
         }
 
-
         public void play()
         {
             if (player != null)
             {
                 player.Play();
-                playButton.Visibility = Visibility.Hidden;
+                playButton.Visibility = Visibility.Collapsed;
                 pauseButton.Visibility = Visibility.Visible;
             }
         }
+
         public void pause()
         {
             if (player != null)
             {
                 player.Pause();
                 playButton.Visibility = Visibility.Visible;
-                pauseButton.Visibility = Visibility.Hidden;
+                pauseButton.Visibility = Visibility.Collapsed;
             }
         }
 
@@ -93,6 +111,7 @@ namespace GridPlayer
 
         private void stopButton_Click(object sender, RoutedEventArgs e)
         {
+            _timer.Stop();
             mediaStop?.Invoke(this, EventArgs.Empty);
             e.Handled = true;
         }
@@ -101,28 +120,62 @@ namespace GridPlayer
         {
             onMediaEnded();
         }
+
         private void onMediaEnded()
         {
             if (player != null)
             {
                 player.Restart();
-                playButton.Visibility = Visibility.Hidden;
+                playButton.Visibility = Visibility.Collapsed;
                 pauseButton.Visibility = Visibility.Visible;
             }
         }
+
         private void mediaFailed(object? sender, Exception e)
         {
             Debug.WriteLine($"Media failed: {e.Message}");
         }
 
+        private void SeekSlider_DragStarted(object sender, DragStartedEventArgs e)
+        {
+            _isDragging = true;
+        }
+
+        private void SeekSlider_DragCompleted(object sender, DragCompletedEventArgs e)
+        {
+            _isDragging = false;
+            ApplySeek(seekSlider.Value);
+        }
+
+        private void seekSlider_PreviewMouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+        {
+            _isPointerSeeking = true;
+        }
+
+        private void seekSlider_PreviewMouseLeftButtonUp(object sender, MouseButtonEventArgs e)
+        {
+            if (_isPointerSeeking)
+            {
+                _isPointerSeeking = false;
+                ApplySeek(seekSlider.Value);
+            }
+        }
+
         private void seekSlider_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
         {
-            if (seekSlider.IsMouseOver && Mouse.LeftButton == MouseButtonState.Pressed && player != null)
+            if (IsSeeking)
             {
-                if (player.HasDuration)
-                {
-                    player.Position = e.NewValue * player.Duration;
-                }
+                ApplySeek(e.NewValue);
+            }
+        }
+
+        private void ApplySeek(double normalizedValue)
+        {
+            if (player != null && player.HasDuration && player.Duration > 0)
+            {
+                var targetSec = Math.Clamp(normalizedValue, 0, 1) * player.Duration;
+                player.Position = targetSec;
+                timeText.Text = string.Format("{0:mm\\:ss} / {1:mm\\:ss}", TimeSpan.FromSeconds(targetSec), TimeSpan.FromSeconds(player.Duration));
             }
         }
 

@@ -31,8 +31,9 @@ namespace GridPlayer
 
         private void UserControl_MouseLeave(object sender, MouseEventArgs e)
         {
+            if (mediaController.IsSeeking) return;
             mediaController.Visibility = Visibility.Hidden;
-            filenameText.Visibility = Visibility.Hidden;
+            filenameOverlay.Visibility = Visibility.Hidden;
         }
 
         public void play(string path)
@@ -112,8 +113,8 @@ namespace GridPlayer
         private void UserControl_MouseMove(object sender, MouseEventArgs e)
         {
             mediaController.Visibility = Visibility.Visible;
-            filenameText.Visibility = Visibility.Visible;
-            timer.Interval = TimeSpan.FromSeconds(1);
+            filenameOverlay.Visibility = Visibility.Visible;
+            timer.Interval = TimeSpan.FromSeconds(1.5);
             timer.Start();
         }
 
@@ -121,8 +122,9 @@ namespace GridPlayer
         {
             timer.Tick += (object? sender, EventArgs e) =>
             {
+                if (mediaController.IsSeeking) return;
                 mediaController.Visibility = Visibility.Hidden;
-                filenameText.Visibility = Visibility.Hidden;
+                filenameOverlay.Visibility = Visibility.Hidden;
                 timer.Stop();
             };
             this.Unloaded += (s, args) => _mediaEngine?.Dispose();
