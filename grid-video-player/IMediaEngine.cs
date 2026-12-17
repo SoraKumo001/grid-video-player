@@ -9,6 +9,7 @@ namespace GridPlayer
         void Stop();
         void Restart();
         double Position { get; set; }
+        double SpeedRatio { get; set; }
         double Duration { get; }
         bool HasDuration { get; }
         bool IsPlaying { get; }

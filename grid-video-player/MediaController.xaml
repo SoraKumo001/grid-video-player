@@ -19,11 +19,21 @@
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto"/>
                 <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
             </Grid.RowDefinitions>
 
-            <!-- Row 0: Full-width Seek Bar -->
+            <!-- Row 0: Filename -->
+            <TextBlock x:Name="filenameText"
+                       Grid.Row="0"
+                       Foreground="#E4E4E7"
+                       FontSize="11.5"
+                       FontWeight="Medium"
+                       TextTrimming="CharacterEllipsis"
+                       Margin="4,0,4,2"/>
+
+            <!-- Row 1: Full-width Seek Bar with Hover Timestamp Preview -->
             <Slider x:Name="seekSlider"
-                    Grid.Row="0"
+                    Grid.Row="1"
                     MinHeight="24"
                     VerticalAlignment="Center"
                     Margin="2,0,2,2"
@@ -32,38 +42,68 @@
                     LargeChange="0.1"
                     SmallChange="0.01"
                     ValueChanged="seekSlider_ValueChanged"
-                    PreviewMouseLeftButtonDown="seekSlider_PreviewMouseLeftButtonDown"
-                    PreviewMouseLeftButtonUp="seekSlider_PreviewMouseLeftButtonUp"
-                    MinWidth="60"/>
+                    MouseMove="seekSlider_MouseMove"
+                    MouseLeave="seekSlider_MouseLeave"
+                    MinWidth="60">
+                <Slider.ToolTip>
+                    <ToolTip x:Name="seekPreviewToolTip" Placement="Mouse" VerticalOffset="-26" Content="00:00" Visibility="Collapsed"/>
+                </Slider.ToolTip>
+            </Slider>
 
-            <!-- Row 1: Transport Controls + Time -->
-            <Grid Grid.Row="1">
+            <!-- Row 2: Transport Controls + Audio/Speed + Time -->
+            <Grid Grid.Row="2">
                 <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
                     <ColumnDefinition Width="Auto"/>
                     <ColumnDefinition Width="Auto"/>
                     <ColumnDefinition Width="*"/>
                     <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
 
-                <Button x:Name="playButton" Grid.Column="0" Width="28" Height="28" Padding="6" Click="playButton_Click" ToolTip="Play">
-                    <Path Data="M 2,1 L 12,7 L 2,13 Z" Fill="#F4F4F5" Stretch="Uniform" Width="12" Height="12"/>
+                <Button x:Name="playButton" Grid.Column="0" Width="26" Height="26" Padding="6" Click="playButton_Click" ToolTip="Play">
+                    <Path Data="M 2,1 L 12,7 L 2,13 Z" Fill="#F4F4F5" Stretch="Uniform" Width="11" Height="11"/>
                 </Button>
-                <Button x:Name="pauseButton" Visibility="Collapsed" Grid.Column="0" Width="28" Height="28" Padding="6" Click="pauseButton_Click" ToolTip="Pause">
-                    <Path Data="M 1,1 H 4.5 V 13 H 1 Z M 7.5,1 H 11 V 13 H 7.5 Z" Fill="#F4F4F5" Stretch="Uniform" Width="12" Height="12"/>
+                <Button x:Name="pauseButton" Visibility="Collapsed" Grid.Column="0" Width="26" Height="26" Padding="6" Click="pauseButton_Click" ToolTip="Pause">
+                    <Path Data="M 1,1 H 4.5 V 13 H 1 Z M 7.5,1 H 11 V 13 H 7.5 Z" Fill="#F4F4F5" Stretch="Uniform" Width="11" Height="11"/>
                 </Button>
 
-                <Button x:Name="stopButton" Grid.Column="1" Width="28" Height="28" Padding="6" Margin="2,0,0,0" Click="stopButton_Click" ToolTip="Remove">
-                    <Path Data="M 2,2 L 10,10 M 10,2 L 2,10" Stroke="#D4D4D8" StrokeThickness="1.8" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Stretch="Uniform" Width="11" Height="11"/>
+                <Button x:Name="stopButton" Grid.Column="1" Width="26" Height="26" Padding="6" Margin="1,0,0,0" Click="stopButton_Click" ToolTip="Remove">
+                    <Path Data="M 2,2 L 10,10 M 10,2 L 2,10" Stroke="#D4D4D8" StrokeThickness="1.8" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Stretch="Uniform" Width="10" Height="10"/>
+                </Button>
+
+                <!-- Local Mute / Unmute -->
+                <Button x:Name="muteButton" Grid.Column="2" Width="26" Height="26" Padding="6" Margin="4,0,0,0" Click="muteButton_Click" ToolTip="Mute This Player">
+                    <Grid Width="13" Height="13">
+                        <Path x:Name="muteIconOn"
+                              Data="M 1,5 H 4.5 L 8.5,1.5 V 11.5 L 4.5,8 H 1 Z M 11,4.2 C 12.3,5.5 12.3,7.5 11,8.8"
+                              Stroke="#D4D4D8" StrokeThickness="1.4" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Stretch="Uniform"/>
+                        <Path x:Name="muteIconOff"
+                              Visibility="Collapsed"
+                              Data="M 1,5 H 4.5 L 8.5,1.5 V 11.5 L 4.5,8 H 1 Z M 10.5,4.5 L 13.5,8.5 M 13.5,4.5 L 10.5,8.5"
+                              Stroke="#EF4444" StrokeThickness="1.5" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Stretch="Uniform"/>
+                    </Grid>
+                </Button>
+
+                <!-- Solo Audio -->
+                <Button x:Name="soloButton" Grid.Column="3" Width="24" Height="24" Padding="2" Margin="1,0,0,0" Click="soloButton_Click" ToolTip="Solo Audio (Mute Others)">
+                    <TextBlock Text="S" FontSize="11" FontWeight="Bold" Foreground="#A1A1AA"/>
+                </Button>
+
+                <!-- Playback Speed -->
+                <Button x:Name="speedButton" Grid.Column="4" Height="24" MinWidth="36" Padding="6,2" Margin="4,0,0,0" Click="speedButton_Click" ToolTip="Playback Speed">
+                    <TextBlock x:Name="speedText" Text="1.0x" FontSize="10.5" FontWeight="SemiBold" Foreground="#D4D4D8"/>
                 </Button>
 
                 <TextBlock x:Name="timeText"
-                           Grid.Column="3"
+                           Grid.Column="6"
                            Text="00:00 / 00:00"
                            Foreground="#D4D4D8"
                            FontSize="11"
                            FontFamily="Segoe UI"
                            VerticalAlignment="Center"
-                           Margin="8,0,4,0"/>
+                           Margin="8,0,2,0"/>
             </Grid>
         </Grid>
     </Border>

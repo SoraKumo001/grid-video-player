@@ -9,29 +9,10 @@
              mc:Ignorable="d"
              d:DesignHeight="450" d:DesignWidth="800" MouseLeave="UserControl_MouseLeave" MouseMove="UserControl_MouseMove" Loaded="UserControl_Loaded">
     <Grid x:Name="grid" Background="Black">
-        <MediaElement x:Name="mediaElement" HorizontalAlignment="Center" VerticalAlignment="Center" Volume="{Binding Volume}" IsMuted="{Binding IsMute}"/>
-        <ffme:MediaElement x:Name="ffmeElement" HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Collapsed" Volume="{Binding Volume}" IsMuted="{Binding IsMute}" LoadedBehavior="Manual" UnloadedBehavior="Close" />
+        <MediaElement x:Name="mediaElement" HorizontalAlignment="Center" VerticalAlignment="Center" Volume="{Binding Volume}"/>
+        <ffme:MediaElement x:Name="ffmeElement" HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Collapsed" Volume="{Binding Volume}" LoadedBehavior="Manual" UnloadedBehavior="Close" />
         <Image x:Name="animatedImage" HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Collapsed" anim:ImageBehavior.AutoStart="True" />
         <Image x:Name="skiaImage" HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Collapsed" />
-
-        <Border x:Name="filenameOverlay"
-                VerticalAlignment="Top"
-                HorizontalAlignment="Stretch"
-                Padding="10,8,10,16"
-                Visibility="Hidden"
-                IsHitTestVisible="False">
-            <Border.Background>
-                <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-                    <GradientStop Color="#CC000000" Offset="0"/>
-                    <GradientStop Color="#00000000" Offset="1"/>
-                </LinearGradientBrush>
-            </Border.Background>
-            <TextBlock x:Name="filenameText"
-                       Foreground="#F4F4F5"
-                       FontSize="12"
-                       FontWeight="Medium"
-                       TextTrimming="CharacterEllipsis"/>
-        </Border>
 
         <local:MediaController x:Name="mediaController" Width="Auto" Height="Auto" VerticalAlignment="Bottom" Visibility="Hidden"/>
     </Grid>

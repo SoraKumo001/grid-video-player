@@ -31,22 +31,48 @@
                 <ColumnDefinition Width="Auto"/>
                 <ColumnDefinition Width="Auto"/>
                 <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="Auto"/>
                 <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
             </Grid.ColumnDefinitions>
 
-            <Button x:Name="clearMedia" Grid.Column="0" Width="32" Height="32" Padding="7" Click="clearMedia_Click" ToolTip="Clear All Media">
+            <Button x:Name="addFiles" Grid.Column="0" Width="32" Height="32" Padding="7" Click="addFiles_Click" ToolTip="Add Media Files">
+                <Path Data="M 10,3 V 17 M 3,10 H 17"
+                      Stroke="#E4E4E7" StrokeThickness="1.7" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Stretch="Uniform"/>
+            </Button>
+
+            <Button x:Name="togglePlayAll" Grid.Column="1" Width="32" Height="32" Padding="7" Margin="2,0,0,0" Click="togglePlayAll_Click" ToolTip="Play / Pause All (Space)">
+                <Path Data="M 3,3 L 10,9 L 3,15 Z M 13,4 V 14 M 16.5,4 V 14"
+                      Stroke="#E4E4E7" StrokeThickness="1.5" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Stretch="Uniform"/>
+            </Button>
+
+            <Button x:Name="syncToStart" Grid.Column="2" Width="32" Height="32" Padding="7" Margin="2,0,0,0" Click="syncToStart_Click" ToolTip="Sync All to Start (00:00)">
+                <Path Data="M 4,4 V 16 M 16,4 L 8,10 L 16,16 Z"
+                      Stroke="#E4E4E7" StrokeThickness="1.5" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Stretch="Uniform"/>
+            </Button>
+
+            <Border Grid.Column="3" Width="1" Height="18" Background="#26FFFFFF" Margin="6,0"/>
+
+            <Button x:Name="clearMedia" Grid.Column="4" Width="32" Height="32" Padding="7" Click="clearMedia_Click" ToolTip="Clear All Media">
                 <Path Data="M 3,6 H 17 M 8,6 V 4 C 8,3.4 8.4,3 9,3 H 11 C 11.6,3 12,3.4 12,4 V 6 M 5,6 L 6,16 C 6,16.6 6.4,17 7,17 H 13 C 13.6,17 14,16.6 14,16 L 15,6"
                       Stroke="#E4E4E7" StrokeThickness="1.5" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Stretch="Uniform"/>
             </Button>
 
-            <Button x:Name="listMedia" Grid.Column="1" Width="32" Height="32" Padding="7" Margin="2,0,0,0" Click="listMedia_Click" ToolTip="Media Library / Playlists">
+            <Button x:Name="listMedia" Grid.Column="5" Width="32" Height="32" Padding="7" Margin="2,0,0,0" Click="listMedia_Click" ToolTip="Media Library / Playlists">
                 <Path Data="M 3,5 H 17 M 3,10 H 17 M 3,15 H 12"
                       Stroke="#E4E4E7" StrokeThickness="1.7" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Stretch="Uniform"/>
             </Button>
 
-            <Border Grid.Column="2" Width="1" Height="18" Background="#26FFFFFF" Margin="6,0"/>
+            <Border Grid.Column="6" Width="1" Height="18" Background="#26FFFFFF" Margin="6,0"/>
 
-            <GridPlayer:VolumeController x:Name="volumeController" Grid.Column="3"/>
+            <GridPlayer:VolumeController x:Name="volumeController" Grid.Column="7"/>
+
+            <Button x:Name="helpButton" Grid.Column="8" Width="28" Height="28" Padding="4" Margin="2,0,0,0" Click="helpButton_Click" ToolTip="Keyboard Shortcuts (F1)">
+                <TextBlock Text="?" FontSize="13" FontWeight="Bold" Foreground="#A1A1AA"/>
+            </Button>
         </Grid>
     </Border>
 </UserControl>

@@ -15,6 +15,15 @@
         MouseMove="Window_MouseMove"
         Closing="Window_Closing"
         d:DesignHeight="507.96" d:DesignWidth="790.4" SizeChanged="Window_SizeChanged" KeyDown="Window_KeyDown">
+    <Window.Resources>
+        <Storyboard x:Key="OsdFadeStoryboard">
+            <DoubleAnimationUsingKeyFrames Storyboard.TargetName="osdOverlay" Storyboard.TargetProperty="Opacity">
+                <SplineDoubleKeyFrame KeyTime="00:00:00" Value="1"/>
+                <SplineDoubleKeyFrame KeyTime="00:00:01.0" Value="1"/>
+                <SplineDoubleKeyFrame KeyTime="00:00:01.4" Value="0"/>
+            </DoubleAnimationUsingKeyFrames>
+        </Storyboard>
+    </Window.Resources>
     <Grid>
         <Grid x:Name="grid"/>
 
@@ -52,5 +61,128 @@
         </Border>
 
         <GridPlayer:AppController x:Name="appController" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="12" Opacity="0"/>
+
+        <!-- OSD Feedback Toast for Keyboard Shortcuts -->
+        <Border x:Name="osdOverlay"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Top"
+                Margin="0,20,0,0"
+                Background="#E618181B"
+                BorderBrush="#2EFFFFFF"
+                BorderThickness="1"
+                CornerRadius="18"
+                Padding="16,7"
+                Opacity="0"
+                IsHitTestVisible="False">
+            <Border.Effect>
+                <DropShadowEffect Color="Black" BlurRadius="16" ShadowDepth="4" Opacity="0.5"/>
+            </Border.Effect>
+            <TextBlock x:Name="osdText"
+                       Foreground="#F4F4F5"
+                       FontSize="13"
+                       FontWeight="SemiBold"
+                       VerticalAlignment="Center"/>
+        </Border>
+
+        <!-- Keyboard Shortcuts Overlay -->
+        <Grid x:Name="shortcutOverlay"
+              Visibility="Collapsed"
+              Background="#80000000"
+              MouseDown="shortcutOverlay_MouseDown">
+            <Border HorizontalAlignment="Center"
+                    VerticalAlignment="Center"
+                    Background="#F218181C"
+                    BorderBrush="#2EFFFFFF"
+                    BorderThickness="1"
+                    CornerRadius="12"
+                    Padding="24,20"
+                    MinWidth="380"
+                    MouseDown="shortcutCard_MouseDown">
+                <Border.Effect>
+                    <DropShadowEffect Color="Black" BlurRadius="24" ShadowDepth="6" Opacity="0.6"/>
+                </Border.Effect>
+                <StackPanel>
+                    <Grid Margin="0,0,0,16">
+                        <TextBlock Text="キーボードショートカット"
+                                   Foreground="#F4F4F5"
+                                   FontSize="15"
+                                   FontWeight="SemiBold"
+                                   VerticalAlignment="Center"/>
+                        <Button HorizontalAlignment="Right"
+                                Width="28" Height="28" Padding="6"
+                                Click="closeShortcutOverlay_Click"
+                                ToolTip="閉じる (Esc)">
+                            <Path Data="M 2,2 L 10,10 M 10,2 L 2,10"
+                                  Stroke="#A1A1AA" StrokeThickness="1.7" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                                  Stretch="Uniform" Width="10" Height="10"/>
+                        </Button>
+                    </Grid>
+
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="20"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+
+                        <Border Grid.Row="0" Grid.Column="0" Background="#27272E" BorderBrush="#3F3F46" BorderThickness="1" CornerRadius="4" Padding="8,3" Margin="0,4" HorizontalAlignment="Left">
+                            <TextBlock Text="Space" Foreground="#F4F4F5" FontSize="11.5" FontWeight="SemiBold"/>
+                        </Border>
+                        <TextBlock Grid.Row="0" Grid.Column="2" Text="すべて再生 / 一時停止" Foreground="#D4D4D8" FontSize="12.5" VerticalAlignment="Center"/>
+
+                        <StackPanel Grid.Row="1" Grid.Column="0" Orientation="Horizontal" Margin="0,4">
+                            <Border Background="#27272E" BorderBrush="#3F3F46" BorderThickness="1" CornerRadius="4" Padding="8,3">
+                                <TextBlock Text="F" Foreground="#F4F4F5" FontSize="11.5" FontWeight="SemiBold"/>
+                            </Border>
+                            <TextBlock Text="/" Foreground="#71717A" VerticalAlignment="Center" Margin="5,0"/>
+                            <Border Background="#27272E" BorderBrush="#3F3F46" BorderThickness="1" CornerRadius="4" Padding="8,3">
+                                <TextBlock Text="Double Click" Foreground="#F4F4F5" FontSize="11.5" FontWeight="SemiBold"/>
+                            </Border>
+                        </StackPanel>
+                        <TextBlock Grid.Row="1" Grid.Column="2" Text="全画面表示の切り替え" Foreground="#D4D4D8" FontSize="12.5" VerticalAlignment="Center"/>
+
+                        <StackPanel Grid.Row="2" Grid.Column="0" Orientation="Horizontal" Margin="0,4">
+                            <Border Background="#27272E" BorderBrush="#3F3F46" BorderThickness="1" CornerRadius="4" Padding="8,3">
+                                <TextBlock Text="←" Foreground="#F4F4F5" FontSize="11.5" FontWeight="SemiBold"/>
+                            </Border>
+                            <TextBlock Text="/" Foreground="#71717A" VerticalAlignment="Center" Margin="5,0"/>
+                            <Border Background="#27272E" BorderBrush="#3F3F46" BorderThickness="1" CornerRadius="4" Padding="8,3">
+                                <TextBlock Text="→" Foreground="#F4F4F5" FontSize="11.5" FontWeight="SemiBold"/>
+                            </Border>
+                        </StackPanel>
+                        <TextBlock Grid.Row="2" Grid.Column="2" Text="すべての動画を ±10秒シーク" Foreground="#D4D4D8" FontSize="12.5" VerticalAlignment="Center"/>
+
+                        <StackPanel Grid.Row="3" Grid.Column="0" Orientation="Horizontal" Margin="0,4">
+                            <Border Background="#27272E" BorderBrush="#3F3F46" BorderThickness="1" CornerRadius="4" Padding="8,3">
+                                <TextBlock Text="↑" Foreground="#F4F4F5" FontSize="11.5" FontWeight="SemiBold"/>
+                            </Border>
+                            <TextBlock Text="/" Foreground="#71717A" VerticalAlignment="Center" Margin="5,0"/>
+                            <Border Background="#27272E" BorderBrush="#3F3F46" BorderThickness="1" CornerRadius="4" Padding="8,3">
+                                <TextBlock Text="↓" Foreground="#F4F4F5" FontSize="11.5" FontWeight="SemiBold"/>
+                            </Border>
+                        </StackPanel>
+                        <TextBlock Grid.Row="3" Grid.Column="2" Text="全体音量を ±10% 調整" Foreground="#D4D4D8" FontSize="12.5" VerticalAlignment="Center"/>
+
+                        <Border Grid.Row="4" Grid.Column="0" Background="#27272E" BorderBrush="#3F3F46" BorderThickness="1" CornerRadius="4" Padding="8,3" Margin="0,4" HorizontalAlignment="Left">
+                            <TextBlock Text="F1" Foreground="#F4F4F5" FontSize="11.5" FontWeight="SemiBold"/>
+                        </Border>
+                        <TextBlock Grid.Row="4" Grid.Column="2" Text="このショートカット一覧を表示 / 非表示" Foreground="#D4D4D8" FontSize="12.5" VerticalAlignment="Center"/>
+
+                        <Border Grid.Row="5" Grid.Column="0" Background="#27272E" BorderBrush="#3F3F46" BorderThickness="1" CornerRadius="4" Padding="8,3" Margin="0,4" HorizontalAlignment="Left">
+                            <TextBlock Text="Esc" Foreground="#F4F4F5" FontSize="11.5" FontWeight="SemiBold"/>
+                        </Border>
+                        <TextBlock Grid.Row="5" Grid.Column="2" Text="一覧を閉じる / 全画面を解除" Foreground="#D4D4D8" FontSize="12.5" VerticalAlignment="Center"/>
+                    </Grid>
+                </StackPanel>
+            </Border>
+        </Grid>
     </Grid>
 </Window>

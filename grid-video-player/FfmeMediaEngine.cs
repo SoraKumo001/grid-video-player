@@ -14,6 +14,7 @@ namespace GridPlayer
         private bool _isReady;
         private bool _pendingPlay;
         private bool _isRestarting;
+        private double _speedRatio = 1.0;
 
         public event EventHandler? MediaOpened;
         public event EventHandler? MediaEnded;
@@ -41,6 +42,7 @@ namespace GridPlayer
                 if (token.IsCancellationRequested) return;
 
                 _isReady = true;
+                _ffmeElement.SpeedRatio = _speedRatio;
                 if (_pendingPlay)
                 {
                     await _ffmeElement.Play();
@@ -147,6 +149,19 @@ namespace GridPlayer
                 if (_isReady)
                 {
                     _ffmeElement.Position = TimeSpan.FromSeconds(value);
+                }
+            }
+        }
+
+        public double SpeedRatio
+        {
+            get => _speedRatio;
+            set
+            {
+                _speedRatio = value;
+                if (_isReady)
+                {
+                    _ffmeElement.SpeedRatio = value;
                 }
             }
         }

@@ -5,6 +5,9 @@ using System.Diagnostics;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using System.Windows.Media.Animation;
+using System.Windows.Threading;
+using Microsoft.Win32;
 
 
 namespace GridPlayer
@@ -18,11 +21,20 @@ namespace GridPlayer
         private bool isFullScreen = false;
         private Settings settings;
         private double ratio = 16.0 / 9.0;
+        private readonly DispatcherTimer _cursorHideTimer = new();
         public MainWindow()
         {
             InitializeComponent();
             settings = ((App)Application.Current).settings;
             DataContext = settings.windowStatus;
+
+            _cursorHideTimer.Interval = TimeSpan.FromSeconds(2);
+            _cursorHideTimer.Tick += CursorHideTimer_Tick;
+
+            appController.AddFilesRequested += (s, e) => OpenAddFilesDialog();
+            appController.TogglePlayPauseRequested += (s, e) => TogglePlayPauseAll();
+            appController.SyncToStartRequested += (s, e) => SyncAllToStart();
+            appController.ToggleHelpRequested += (s, e) => ToggleShortcutOverlay();
         }
         private ObservableCollection<MediaData> mediaDatas { get { return settings.mediaList[0].mediaData; } }
 
@@ -92,10 +104,96 @@ namespace GridPlayer
             var mediaPlayer = new MediaPlayer();
             mediaPlayer.mediaStop += mediaStop;
             mediaPlayer.mediaOpen += mediaOpen;
+            mediaPlayer.SoloRequested += MediaPlayer_SoloRequested;
             mediaPlayer.play(path);
             mediaPlayer.Position = position;
             return mediaPlayer;
 
+        }
+
+        private void MediaPlayer_SoloRequested(object? sender, EventArgs e)
+        {
+            if (sender is not MediaPlayer target) return;
+            settings.appStatus.IsMute = false;
+            foreach (var child in grid.Children)
+            {
+                if (child is MediaPlayer mp)
+                {
+                    mp.IsLocalMuted = mp != target;
+                }
+            }
+        }
+
+        private void OpenAddFilesDialog()
+        {
+            var dialog = new OpenFileDialog
+            {
+                Multiselect = true,
+                Title = "Select Media Files",
+                Filter = "Media Files|*.mp4;*.m4v;*.mov;*.avi;*.wmv;*.mkv;*.flv;*.mpg;*.mpeg;*.ts;*.webm;*.jpg;*.jpeg;*.png;*.gif;*.bmp;*.webp|All Files|*.*"
+            };
+            if (dialog.ShowDialog(this) == true)
+            {
+                var mediaFiles = MediaFileHelper.GetAllMediaFiles(dialog.FileNames);
+                foreach (var file in mediaFiles)
+                {
+                    mediaDatas.Add(new MediaData(file, 0));
+                }
+            }
+        }
+
+        private void TogglePlayPauseAll()
+        {
+            if (grid.Children.Count == 0) return;
+
+            bool isPlay = false;
+            foreach (MediaPlayer p in grid.Children)
+            {
+                if (p.IsPlaying)
+                {
+                    isPlay = true;
+                    break;
+                }
+            }
+            foreach (MediaPlayer p in grid.Children)
+            {
+                if (isPlay)
+                {
+                    p.Pause();
+                }
+                else
+                {
+                    p.Play();
+                }
+            }
+            ShowOsd(isPlay ? "一時停止" : "再生");
+        }
+
+        private void SyncAllToStart()
+        {
+            if (grid.Children.Count == 0) return;
+
+            foreach (MediaPlayer p in grid.Children)
+            {
+                if (p.HasDuration)
+                {
+                    p.Position = 0;
+                }
+                else
+                {
+                    p.Restart();
+                }
+            }
+            ShowOsd("先頭に同期 (00:00)");
+        }
+
+        private void ShowOsd(string message)
+        {
+            osdText.Text = message;
+            if (Resources["OsdFadeStoryboard"] is Storyboard sb)
+            {
+                sb.Begin(this, true);
+            }
         }
         private void layout()
         {
@@ -112,6 +210,9 @@ namespace GridPlayer
 
             // 3. Place items with Span logic to fill gaps
             var placements = GridLayoutCalculator.CalculatePlacements(count, dimensions);
+            double gridCenterX = dimensions.Columns / 2.0;
+            double gridCenterY = dimensions.Rows / 2.0;
+
             for (var i = 0; i < count; i++)
             {
                 var control = grid.Children[i];
@@ -121,6 +222,21 @@ namespace GridPlayer
                 Grid.SetColumn(control, placement.Column);
                 Grid.SetRowSpan(control, placement.RowSpan);
                 Grid.SetColumnSpan(control, placement.ColumnSpan);
+
+                if (control is MediaPlayer mp)
+                {
+                    double colCenter = placement.Column + placement.ColumnSpan / 2.0;
+                    double rowCenter = placement.Row + placement.RowSpan / 2.0;
+
+                    var hAlign = Math.Abs(colCenter - gridCenterX) < 0.01
+                        ? HorizontalAlignment.Center
+                        : (colCenter < gridCenterX ? HorizontalAlignment.Right : HorizontalAlignment.Left);
+                    var vAlign = Math.Abs(rowCenter - gridCenterY) < 0.01
+                        ? VerticalAlignment.Center
+                        : (rowCenter < gridCenterY ? VerticalAlignment.Bottom : VerticalAlignment.Top);
+
+                    mp.SetContentAlignment(hAlign, vAlign);
+                }
             }
         }
 
@@ -186,13 +302,35 @@ namespace GridPlayer
             {
                 WindowStyle = WindowStyle.None;
                 WindowState = WindowState.Maximized;
+                _cursorHideTimer.Start();
             }
             else
             {
                 WindowStyle = WindowStyle.SingleBorderWindow;
                 WindowState = WindowState.Normal;
+                _cursorHideTimer.Stop();
+                Cursor = Cursors.Arrow;
             }
             this.isFullScreen = isFullScreen;
+        }
+
+        private void CursorHideTimer_Tick(object? sender, EventArgs e)
+        {
+            if (!isFullScreen)
+            {
+                _cursorHideTimer.Stop();
+                Cursor = Cursors.Arrow;
+                return;
+            }
+
+            if (appController.IsMouseOver) return;
+            foreach (var child in grid.Children)
+            {
+                if (child is MediaPlayer mp && mp.IsSeeking) return;
+            }
+
+            Cursor = Cursors.None;
+            _cursorHideTimer.Stop();
         }
 
         private void Window_MouseDown(object sender, MouseButtonEventArgs e)
@@ -206,6 +344,12 @@ namespace GridPlayer
 
         private void Window_MouseMove(object sender, MouseEventArgs e)
         {
+            if (isFullScreen)
+            {
+                Cursor = Cursors.Arrow;
+                _cursorHideTimer.Stop();
+                _cursorHideTimer.Start();
+            }
             appController.active();
         }
 
@@ -231,27 +375,7 @@ namespace GridPlayer
                     setScreenMode(!isFullScreen);
                     break;
                 case Key.Space:
-                    bool isPlay = false;
-                    foreach (MediaPlayer p in grid.Children)
-                    {
-                        if (p.IsPlaying)
-                        {
-                            isPlay = true;
-                            break;
-                        }
-                    }
-                    foreach (MediaPlayer p in grid.Children)
-                    {
-                        if (isPlay)
-                        {
-                            p.Pause();
-
-                        }
-                        else
-                        {
-                            p.Play();
-                        }
-                    }
+                    TogglePlayPauseAll();
                     break;
                 case Key.Right:
                     foreach (MediaPlayer p in grid.Children)
@@ -259,6 +383,7 @@ namespace GridPlayer
                         if (p.HasDuration)
                             p.Position += 10;
                     }
+                    if (grid.Children.Count > 0) ShowOsd("+10秒");
                     break;
                 case Key.Left:
                     foreach (MediaPlayer p in grid.Children)
@@ -266,14 +391,52 @@ namespace GridPlayer
                         if (p.HasDuration)
                             p.Position -= 10;
                     }
+                    if (grid.Children.Count > 0) ShowOsd("-10秒");
                     break;
                 case Key.Up:
                     settings.appStatus.Volume = Math.Min(settings.appStatus.Volume + 0.1, 1);
+                    ShowOsd($"音量 {(int)Math.Round(settings.appStatus.Volume * 100)}%{(settings.appStatus.IsMute ? " (ミュート中)" : "")}");
                     break;
                 case Key.Down:
                     settings.appStatus.Volume = Math.Max(settings.appStatus.Volume - 0.1, 0);
+                    ShowOsd($"音量 {(int)Math.Round(settings.appStatus.Volume * 100)}%{(settings.appStatus.IsMute ? " (ミュート中)" : "")}");
+                    break;
+                case Key.F1:
+                    ToggleShortcutOverlay();
+                    break;
+                case Key.Escape:
+                    if (shortcutOverlay.Visibility == Visibility.Visible)
+                    {
+                        shortcutOverlay.Visibility = Visibility.Collapsed;
+                    }
+                    else if (isFullScreen)
+                    {
+                        setScreenMode(false);
+                    }
                     break;
             }
+        }
+
+        private void ToggleShortcutOverlay()
+        {
+            shortcutOverlay.Visibility = shortcutOverlay.Visibility == Visibility.Visible
+                ? Visibility.Collapsed
+                : Visibility.Visible;
+        }
+
+        private void shortcutOverlay_MouseDown(object sender, MouseButtonEventArgs e)
+        {
+            shortcutOverlay.Visibility = Visibility.Collapsed;
+        }
+
+        private void shortcutCard_MouseDown(object sender, MouseButtonEventArgs e)
+        {
+            e.Handled = true;
+        }
+
+        private void closeShortcutOverlay_Click(object sender, RoutedEventArgs e)
+        {
+            shortcutOverlay.Visibility = Visibility.Collapsed;
         }
     }
 }

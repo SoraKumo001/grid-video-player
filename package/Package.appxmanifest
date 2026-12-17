@@ -9,7 +9,7 @@
   <Identity
     Name="5A5F4AA2.grid-video-player"
     Publisher="CN=2ABC7F34-7AF6-4C95-8D60-39CD8D415607"
-    Version="1.0.11.0" />
+    Version="1.0.12.0" />
 
   <Properties>
     <DisplayName>grid-video-player</DisplayName>

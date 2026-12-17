@@ -20,6 +20,7 @@ namespace GridPlayer
         private WriteableBitmap? _skiaBitmap;
         private bool _isPlaying;
         private bool _hasEnded;
+        private double _speedRatio = 1.0;
 
         public event EventHandler? MediaOpened;
         public event EventHandler? MediaEnded;
@@ -98,7 +99,9 @@ namespace GridPlayer
                                     info.RowBytes);
                             });
 
-                            await Task.Delay(duration > 0 ? duration : 100);
+                            var delayMs = duration > 0 ? duration : 100;
+                            var adjustedDelay = Math.Max(16, (int)(delayMs / Math.Max(0.1, _speedRatio)));
+                            await Task.Delay(adjustedDelay);
                         }
                         if (frameCount <= 1)
                         {
@@ -136,6 +139,12 @@ namespace GridPlayer
         {
             get => 0;
             set { }
+        }
+
+        public double SpeedRatio
+        {
+            get => _speedRatio;
+            set => _speedRatio = Math.Clamp(value, 0.25, 4.0);
         }
 
         public double Duration => 0;

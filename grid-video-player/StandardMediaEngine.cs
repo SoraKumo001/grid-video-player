@@ -74,6 +74,12 @@ namespace GridPlayer
             set => _mediaElement.Position = TimeSpan.FromSeconds(value);
         }
 
+        public double SpeedRatio
+        {
+            get => _mediaElement.SpeedRatio;
+            set => _mediaElement.SpeedRatio = value;
+        }
+
         public double Duration => _mediaElement.NaturalDuration.HasTimeSpan ? _mediaElement.NaturalDuration.TimeSpan.TotalSeconds : 0;
 
         public bool HasDuration => _mediaElement.NaturalDuration.HasTimeSpan;
